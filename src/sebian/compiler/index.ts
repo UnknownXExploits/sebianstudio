@@ -4,6 +4,15 @@
 import { Parser } from './parser';
 import { CodeGenerator } from './codegen';
 import { CompilationResult, CompilationError, Chunk } from '../vm/types';
+import selfHostedLexerSource from './lexer.seb?raw';
+import selfHostedParserSource from './parser.seb?raw';
+import selfHostedCodegenSource from './codegen.seb?raw';
+
+export const SEBIAN_SELF_HOSTED_COMPILER = {
+  lexer: selfHostedLexerSource,
+  parser: selfHostedParserSource,
+  codegen: selfHostedCodegenSource,
+};
 
 export { Lexer, TokenType } from './lexer';
 export type { Token } from './lexer';

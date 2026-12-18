@@ -29,8 +29,7 @@ export type Statement =
   | WhileStatement
   | ForStatement
   | ReturnStatement
-  | BlockStatement
-  | DoStatement;
+  | BlockStatement;
 
 export interface ImportStatement {
   type: 'ImportStatement';
@@ -130,13 +129,6 @@ export interface ReturnStatement {
 export interface BlockStatement {
   type: 'BlockStatement';
   statements: Statement[];
-}
-
-export interface DoStatement {
-  type: 'DoStatement';
-  module: string;        // e.g., "sandbox.level"
-  action: string;        // e.g., "function.run"
-  token: Token;
 }
 
 // Expressions
@@ -243,7 +235,6 @@ export interface ASTVisitor<T> {
   visitForStatement(node: ForStatement): T;
   visitReturnStatement(node: ReturnStatement): T;
   visitBlockStatement(node: BlockStatement): T;
-  visitDoStatement(node: DoStatement): T;
   visitLiteralExpression(node: LiteralExpression): T;
   visitIdentifierExpression(node: IdentifierExpression): T;
   visitBinaryExpression(node: BinaryExpression): T;
@@ -275,7 +266,6 @@ export function visitNode<T>(node: ASTNode, visitor: ASTVisitor<T>): T {
     case 'ForStatement': return visitor.visitForStatement(node);
     case 'ReturnStatement': return visitor.visitReturnStatement(node);
     case 'BlockStatement': return visitor.visitBlockStatement(node);
-    case 'DoStatement': return visitor.visitDoStatement(node);
     case 'LiteralExpression': return visitor.visitLiteralExpression(node);
     case 'IdentifierExpression': return visitor.visitIdentifierExpression(node);
     case 'BinaryExpression': return visitor.visitBinaryExpression(node);

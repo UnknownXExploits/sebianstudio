@@ -21,12 +21,8 @@ interface InstalledInstaller {
 
 export function SebConsolePanel({ onLog }: SebConsolePanelProps) {
   const [history, setHistory] = useState<HistoryEntry[]>([
-    { type: 'info', content: '╔══════════════════════════════════════╗' },
-    { type: 'info', content: '║     SebConsole v2.0 — SebShell      ║' },
-    { type: 'info', content: '║   SebianVM PowerShell Environment   ║' },
-    { type: 'info', content: '╚══════════════════════════════════════╝' },
-    { type: 'output', content: '' },
-    { type: 'output', content: 'Type "help" for commands or "shelp" for SebShell commands.' },
+    { type: 'output', content: 'Sebian 2.0.4 (main, self-hosted bytecode engine)' },
+    { type: 'output', content: 'Type "help()" or "license()" for more information.' },
     { type: 'output', content: '' },
   ]);
   const [input, setInput] = useState('');
@@ -218,17 +214,10 @@ export function SebConsolePanel({ onLog }: SebConsolePanelProps) {
 
       case 'perm':
         addMulti([
-          'Sandbox Level: 2 (Standard)',
-          'Active Capabilities:',
-          '  ✓ core    - Core language features',
-          '  ✓ math    - Mathematical operations',
-          '  ✓ string  - String manipulation',
-          '  ✓ array   - Array operations',
-          '  ✓ json    - JSON parsing/stringify',
-          '  ✓ ui      - UI creation',
-          '  ✓ fs      - Virtual filesystem',
-          '  ✓ net     - Network (proxied)',
-          '  ✓ time    - Date/time operations',
+          'Active Engine Capabilities:',
+          '  ✓ host  ✓ dom  ✓ buffer  ✓ unsafe_net',
+          '  ✓ fs    ✓ ui   ✓ net      ✓ server',
+          '  ✓ time  ✓ core ✓ math     ✓ string',
         ]);
         break;
 
@@ -570,13 +559,13 @@ export function SebConsolePanel({ onLog }: SebConsolePanelProps) {
       // Build .sebf - a self-contained executable format
       const sebf = {
         magic: 'SEBF',
-        version: '1.0.0',
+        version: '2.0.4',
         compiled_at: new Date().toISOString(),
         source_hash: btoa(code).substring(0, 16),
         bytecode: result.chunk,
         metadata: {
           source_file: path,
-          sandbox_level: 2,
+          engine: 'Sebian 2.0.4',
         }
       };
 
@@ -649,7 +638,7 @@ export function SebConsolePanel({ onLog }: SebConsolePanelProps) {
         ))}
         
         <div className="flex items-center">
-          <span className="text-primary mr-2 font-bold">SebShell&gt;</span>
+          <span className="text-primary mr-2 font-bold">seb &gt;&gt;&gt;</span>
           <input
             ref={inputRef}
             type="text"

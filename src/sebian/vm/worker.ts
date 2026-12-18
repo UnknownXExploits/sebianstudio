@@ -2,12 +2,11 @@
 // Runs the VM off the main thread to prevent browser freezes
 
 import { SebianVM } from './vm';
-import type { Chunk, SandboxLevel } from './types';
+import type { Chunk } from './types';
 
 interface WorkerMessage {
   type: 'run';
   chunk: Chunk;
-  sandboxLevel?: SandboxLevel;
 }
 
 interface WorkerResponse {
@@ -28,13 +27,13 @@ let vm: SebianVM | null = null;
 const outputBuffer: string[] = [];
 
 ctx.onmessage = (event: MessageEvent<WorkerMessage>) => {
-  const { type, chunk, sandboxLevel } = event.data;
+  const { type, chunk } = event.data;
 
   if (type === 'run') {
     outputBuffer.length = 0;
 
     try {
-      vm = new SebianVM({ level: sandboxLevel ?? 2 });
+      vm = new SebianVM();
 
       vm.setOutputHandler((msg: string) => {
         outputBuffer.push(msg);

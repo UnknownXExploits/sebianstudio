@@ -207,12 +207,6 @@ export function SettingsPanel() {
           {section === 'general' && (
             <div className="space-y-3">
               <div className="bg-secondary/30 rounded-lg p-3 border border-border">
-                <p className="text-sm font-medium mb-2">Sandbox Level</p>
-                <p className="text-xs text-muted-foreground">
-                  Current: Level 2 (Standard). Level 1 enables DLLs, host access, and DOM manipulation.
-                </p>
-              </div>
-              <div className="bg-secondary/30 rounded-lg p-3 border border-border">
                 <p className="text-sm font-medium mb-2">VM Configuration</p>
                 <p className="text-xs text-muted-foreground">Max instructions: 10,000,000</p>
                 <p className="text-xs text-muted-foreground">Max stack size: 10,000</p>

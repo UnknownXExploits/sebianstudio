@@ -151,10 +151,9 @@ if x > 0 and not finished [
     icon: <Database className="h-4 w-4" />,
     content: (
       <div className="space-y-4">
-        <h2 className="text-xl font-bold">Memory Module (Level 1)</h2>
+        <h2 className="text-xl font-bold">Memory Module</h2>
         <p className="text-muted-foreground">
           C++ style memory management. Allocate buffers, read/write bytes at offsets.
-          Requires Sandbox Level 1 (Full Power).
         </p>
         
         <h3 className="text-lg font-semibold mt-4">Basic Usage</h3>
@@ -269,65 +268,22 @@ print(result)  // [1, 2, 3, 4, 5]`}</CodeBlock>
           <li><strong>Heap</strong> — Object storage with garbage collection</li>
           <li><strong>Modules</strong> — Loaded module registry</li>
           <li><strong>UI Tree</strong> — Virtual UI node hierarchy</li>
-          <li><strong>Memory</strong> — Virtual memory buffers (Level 1)</li>
+          <li><strong>Memory</strong> — Virtual memory buffers</li>
         </ul>
       </div>
     ),
   },
   {
     id: 'sandbox',
-    title: 'Sandbox Levels',
+    title: 'Engine Capabilities',
     icon: <Shield className="h-4 w-4" />,
     content: (
       <div className="space-y-4">
-        <h2 className="text-xl font-bold">Three-Level Sandbox System</h2>
-        
-        <div className="space-y-4">
-          <div className="border border-green-500/30 bg-green-500/5 p-4 rounded-lg">
-            <h3 className="font-bold text-green-500 flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              Level 3 — Restricted
-            </h3>
-            <p className="text-sm text-muted-foreground mt-2">
-              Pure computation only. No DOM, network, or file access.
-            </p>
-            <p className="text-xs mt-2">
-              Capabilities: <code>core, math, string, array</code>
-            </p>
-          </div>
-          
-          <div className="border border-primary/30 bg-primary/5 p-4 rounded-lg">
-            <h3 className="font-bold text-primary flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              Level 2 — Standard (Default)
-            </h3>
-            <p className="text-sm text-muted-foreground mt-2">
-              Balanced sandbox with VFS, UI, and proxied networking.
-            </p>
-            <p className="text-xs mt-2">
-              Capabilities: <code>core, math, string, array, json, ui, fs, net, time</code>
-            </p>
-          </div>
-          
-          <div className="border border-destructive/30 bg-destructive/5 p-4 rounded-lg">
-            <h3 className="font-bold text-destructive flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              Level 1 — Full Power
-            </h3>
-            <p className="text-sm text-muted-foreground mt-2">
-              Unrestricted. DOM, host, <strong>memory access</strong>, and unsafe net.
-              <strong> Requires explicit confirmation!</strong>
-            </p>
-            <p className="text-xs mt-2">
-              Capabilities: <code>+ host, dom, buffer, memory, unsafe_net</code>
-            </p>
-          </div>
-        </div>
-        
-        <h3 className="text-lg font-semibold mt-6">Switching Levels</h3>
-        <CodeBlock>{`Import SebianVM from Sebian
-SebianVM.tools.functions.sandbox.level = 1
-from sandbox.level do function.run`}</CodeBlock>
+        <h2 className="text-xl font-bold">Unrestricted Runtime Capabilities</h2>
+        <p className="text-sm text-muted-foreground">
+          Sebian 2.0.4 enables DOM, network, raw memory, host calls, filesystem, UI,
+          server, time, and core capabilities permanently.
+        </p>
       </div>
     ),
   },
@@ -349,7 +305,7 @@ from sandbox.level do function.run`}</CodeBlock>
             { name: 'fs', desc: 'read, write, exists, delete, list (virtual file system)' },
             { name: 'net', desc: 'fetch, get, post (proxied networking)' },
             { name: 'time', desc: 'now, timestamp, format' },
-            { name: 'memory', desc: 'alloc, read, write, free, readInt32, writeFloat64, copy (Level 1 only)' },
+            { name: 'memory', desc: 'alloc, read, write, free, readInt32, writeFloat64, copy' },
           ].map(mod => (
             <div key={mod.name} className="bg-secondary/30 p-3 rounded">
               <span className="font-mono text-primary font-bold">{mod.name}</span>

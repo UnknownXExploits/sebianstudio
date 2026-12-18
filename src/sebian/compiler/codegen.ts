@@ -178,9 +178,6 @@ export class CodeGenerator {
         }
         this.endScope();
         break;
-      case 'DoStatement':
-        this.compileDoStatement(stmt);
-        break;
       case 'PropertyAssignment':
         // Handled within create/repeat
         break;
@@ -564,22 +561,6 @@ export class CodeGenerator {
     }
     
     this.emit(OpCode.OP_RET, [], line, col);
-  }
-  
-  private compileDoStatement(stmt: AST.DoStatement): void {
-    const line = stmt.token.line;
-    const col = stmt.token.column;
-    
-    // "from sandbox.level do function.run"
-    // This is a special syntax for sandbox level changes
-    
-    if (stmt.module === 'sandbox.level' && stmt.action === 'function.run') {
-      // This would trigger a syscall for sandbox level application
-      this.emit(OpCode.OP_SYSCALL, [0x0001, 0], line, col); // Custom syscall for sandbox
-    }
-    
-    // Pop the result
-    this.emit(OpCode.OP_POP, [], line, col);
   }
   
   private compileExpression(expr: AST.Expression): void {

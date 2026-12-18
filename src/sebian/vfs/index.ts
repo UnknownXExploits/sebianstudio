@@ -73,34 +73,73 @@ class VirtualFileSystem {
       modifiedAt: Date.now(),
     };
     
-    // Create default structure
-    this.mkdir('/src', project.root);
-    this.mkdir('/assets', project.root);
-    
-    // Create main.seb (Sebian source, executed by SebianVM bytecode interpreter)
-    // NOTE: Create statements auto-render via OP_UI_RENDER; no extra render(text) call needed.
-    const mainContent = `// ${name} - Main Entry Point
+    const mainContent = `Import SebianVM from Sebian
+Import UI from sebian
+from ui import nav, header, section, grid, card, buttons, text, inputs, router, state
+from net import server
 
-from core import print
+// State
+local appState = state.create([counter=0, activeTab="home"])
 
-// Simple UI example
-Create container app [
-  style="display: flex; flex-direction: column; gap: 12px; padding: 24px;"
+// Server API Endpoint
+server.route("GET", "/api/ping", function(req) [
+  return server.respond(200, [message="Sebian 2.0 online", status="ready"])
+])
+
+// Navigation Header
+Create nav MainNav [
+  direction = "row"
+  padding = 16
+  align = "between"
+  background = "surface"
+]
+Create text BrandLogo [
+  value = "SEBIAN 2.0"
+  size = "xl"
+  weight = "bold"
+]
+Create button CounterAction [
+  text = "Increment Counter"
+  onClick.function = function() [
+    local count = state.get(appState, "counter")
+    state.set(appState, "counter", count + 1)
+  ]
 ]
 
-Create text title [
-  content="Hello, Sebian!"
-  style="font-size: 24px; font-weight: 600;"
+// Main Content Section
+Create section HeroSection [
+  padding = 32
+  align = "center"
+]
+Create text HeroTitle [
+  value = "Self-Hosted Full-Stack Sebian"
+  size = "2xl"
+  weight = "bold"
+]
+Create text HeroSubtitle [
+  value = "A real programming language with its compiler written in Sebian. Build complete websites, APIs, and reactive apps."
+  size = "md"
 ]
 
-Create text subtitle [
-  content="This UI is produced by Sebian bytecode running in SebianVM."
-  style="opacity: 0.8;"
+// 3-Column Responsive Grid
+Create grid FeaturesGrid [
+  columns = 3
+  gap = 20
+  padding = 24
 ]
-
-print("Sebian program started")
-`;
-    this.writeFile('/src/main.seb', mainContent, project.root);
+Create card FeatureCard1 [
+  title = "Self-Hosted Architecture"
+  description = "The compiler is written in Sebian (.seb). No transpilation or eval."
+]
+Create card FeatureCard2 [
+  title = "Full Website Engine"
+  description = "Build real websites using Create nav, grid, card, and state."
+]
+Create card FeatureCard3 [
+  title = "Unrestricted Power"
+  description = "Clean Python-style runtime with direct network, memory, and DOM capability."
+]`;
+    this.writeFile('/index.seb', mainContent, project.root);
     
     // Save to IndexedDB
     await this.saveProject(project);
@@ -422,6 +461,11 @@ print("Sebian program started")
       request.onsuccess = () => {
         if (request.result) {
           const project = this.deserializeProject(request.result);
+          project.root = this.createDirectory('/');
+          const content = this.findSerializedFile(request.result.root, 'index.seb')
+            ?? this.findSerializedFile(request.result.root, 'main.seb')
+            ?? '';
+          this.writeFile('/index.seb', content, project.root);
           this.currentProject = project;
           this.cwd = '/';
           resolve(project);
@@ -473,6 +517,19 @@ print("Sebian program started")
 
   getCurrentProject(): VFSProject | null {
     return this.currentProject;
+  }
+
+  private findSerializedFile(node: any, name: string): string | null {
+    if (!node) return null;
+    if (node.type === 'file' && node.name === name) return node.content ?? '';
+    if (Array.isArray(node.children)) {
+      for (const entry of node.children) {
+        const child = Array.isArray(entry) ? entry[1] : entry;
+        const found = this.findSerializedFile(child, name);
+        if (found !== null) return found;
+      }
+    }
+    return null;
   }
 
   // Serialize project for IndexedDB storage

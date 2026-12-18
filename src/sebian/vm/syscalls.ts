@@ -90,12 +90,12 @@ export const SYSCALL_IDS = {
   TIME_CLEAR_TIMEOUT: 0x0803,
   TIME_SLEEP: 0x0804,
   
-  // Host syscalls (requires 'host' capability - Level 1 only)
+  // Host syscalls
   HOST_GET_GLOBAL: 0x0900,
   HOST_SET_GLOBAL: 0x0901,
   HOST_CALL: 0x0902,
   
-  // DOM syscalls (requires 'dom' capability - Level 1 only)
+  // DOM syscalls
   DOM_QUERY: 0x0A00,
   DOM_CREATE: 0x0A01,
   DOM_APPEND: 0x0A02,
@@ -105,13 +105,13 @@ export const SYSCALL_IDS = {
   DOM_SET_STYLE: 0x0A06,
   DOM_ADD_EVENT: 0x0A07,
   
-  // Buffer syscalls (requires 'buffer' capability - Level 1 only)
+  // Buffer syscalls
   BUFFER_CREATE: 0x0B00,
   BUFFER_READ: 0x0B01,
   BUFFER_WRITE: 0x0B02,
   BUFFER_LENGTH: 0x0B03,
 
-  // Memory syscalls (requires 'buffer' capability - Level 1 only)
+  // Memory syscalls
   MEMORY_ALLOC: 0x0C00,
   MEMORY_READ: 0x0C01,
   MEMORY_WRITE: 0x0C02,
@@ -240,15 +240,6 @@ export function executeSyscall(
   args: SebianValue[], 
   vm: SebianVM
 ): SyscallResult {
-  // Check capability
-  const requiredCap = SYSCALL_CAPABILITIES[syscallId];
-  if (requiredCap && !vm.hasCapability(requiredCap)) {
-    return { 
-      success: false, 
-      error: `Syscall requires '${requiredCap}' capability (Sandbox Level ${vm.getSandboxLevel()})` 
-    };
-  }
-  
   switch (syscallId) {
     // Core syscalls
     case SYSCALL_IDS.PRINT: {

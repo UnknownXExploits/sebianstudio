@@ -71,7 +71,7 @@ export function DeployPanel({ currentCode, onOpenConsole }: DeployPanelProps) {
       const sebf = {
         magic: 'SEBF', version: '1.0.0', compiled_at: new Date().toISOString(),
         source_hash: btoa(currentCode).substring(0, 16), bytecode: result.chunk,
-        metadata: { sandbox_level: 2, capabilities: ['core', 'math', 'string', 'array', 'json', 'ui', 'fs', 'net', 'time'] }
+        metadata: { version: '2.0.4', capabilities: ['host', 'dom', 'buffer', 'unsafe_net', 'fs', 'ui', 'net', 'time', 'server'] }
       };
       downloadBlob(new Blob([JSON.stringify(sebf)], { type: 'application/x-sebian-executable' }), 'project.sebf');
       setLastResult('✅ Built and downloaded as .sebf executable');

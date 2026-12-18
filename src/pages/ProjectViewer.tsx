@@ -109,6 +109,25 @@ export default function ProjectViewer() {
         });
       } else if (key === 'content' || key === 'text') {
         props.children = val;
+      } else if (key === 'direction') {
+        style.display = 'flex';
+        style.flexDirection = val === 'column' ? 'column' : 'row';
+      } else if (key === 'gap' && typeof val === 'number') {
+        style.gap = `${val}px`;
+      } else if (key === 'padding' && typeof val === 'number') {
+        style.padding = `${val}px`;
+      } else if (key === 'columns' && typeof val === 'number') {
+        style.gridTemplateColumns = `repeat(${val}, minmax(0, 1fr))`;
+      } else if (key === 'align') {
+        if (val === 'between') style.justifyContent = 'space-between';
+        if (val === 'center') {
+          style.alignItems = 'center';
+          style.justifyContent = 'center';
+        }
+      } else if (key === 'shadow' && val) {
+        style.boxShadow = typeof val === 'string' ? val : '0 1px 3px rgba(0,0,0,.12)';
+      } else if (key === 'rounded' && val) {
+        style.borderRadius = typeof val === 'number' ? `${val}px` : typeof val === 'string' ? val : '0.75rem';
       } else if (key === 'className' || key === 'class') {
         props.className = val;
       } else if (key === 'id') {
@@ -149,6 +168,17 @@ export default function ProjectViewer() {
     }
 
     const tagMap: Record<string, keyof JSX.IntrinsicElements> = {
+      nav: 'nav',
+      header: 'header',
+      footer: 'footer',
+      section: 'section',
+      card: 'div',
+      grid: 'div',
+      sidebar: 'aside',
+      form: 'form',
+      modal: 'div',
+      table: 'table',
+      badge: 'span',
       text: 'span',
       button: 'button',
       div: 'div',
@@ -164,6 +194,11 @@ export default function ProjectViewer() {
     };
 
     const Tag = tagMap[node.type] || 'div';
+
+    if (node.type === 'grid') style.display = 'grid';
+    if (node.type === 'card') {
+      props.className = [props.className, 'rounded-xl border bg-card p-6 shadow-sm'].filter(Boolean).join(' ');
+    }
 
     if (node.type === 'row' && !style.display) {
       style.display = 'flex';

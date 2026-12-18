@@ -1,0 +1,49 @@
+Import SebianVM from Sebian
+from core import print, len
+
+function createParser(tokens) [
+  local parser = [
+    tokens = tokens,
+    pos = 0,
+    current = function() [
+      return tokens[parser.pos]
+    ],
+    advance = function() [
+      parser.pos = parser.pos + 1
+      return tokens[parser.pos - 1]
+    ],
+    match = function(expectedType, expectedVal) [
+      local tok = parser.current()
+      if tok.type == expectedType && (expectedVal == null || tok.value == expectedVal) [
+        return parser.advance()
+      ]
+      return null
+    ]
+  ]
+  return parser
+]
+
+function parseProgram(tokens) [
+  local parser = createParser(tokens)
+  local statements = []
+
+  repeat parser.current().type != "EOF" [
+    local tok = parser.current()
+    if tok.type == "KEYWORD" && tok.value == "local" [
+      parser.advance()
+      local nameTok = parser.advance()
+      parser.match("SYMBOL", "=")
+      local valTok = parser.advance()
+      statements.push([type="VarDecl", name=nameTok.value, value=valTok.value])
+    ] else if tok.type == "KEYWORD" && tok.value == "Create" [
+      parser.advance()
+      local elemType = parser.advance().value
+      local elemName = parser.advance().value
+      statements.push([type="UINodeDecl", nodeType=elemType, nodeName=elemName])
+    ] else [
+      parser.advance()
+    ]
+  ]
+
+  return [type="Program", body=statements]
+]

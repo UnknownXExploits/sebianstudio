@@ -49,11 +49,6 @@ export function CommandExplorer() {
     >
       <div className="flex items-center justify-between">
         <span className="font-mono text-primary">{cmd.name}</span>
-        {cmd.sandboxLevel && (
-          <Badge variant="outline" className="text-[10px] h-4">
-            L{cmd.sandboxLevel}
-          </Badge>
-        )}
       </div>
       <p className="text-xs text-muted-foreground truncate">{cmd.doc}</p>
     </button>
@@ -187,19 +182,6 @@ export function CommandExplorer() {
                 </div>
               )}
 
-              {/* Sandbox Level */}
-              {selectedCommand.sandboxLevel && (
-                <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">
-                    Required Sandbox Level
-                  </h4>
-                  <Badge 
-                    variant={selectedCommand.sandboxLevel === 1 ? 'destructive' : 'secondary'}
-                  >
-                    Level {selectedCommand.sandboxLevel}
-                  </Badge>
-                </div>
-              )}
             </div>
           ) : (
             <div className="h-full flex items-center justify-center text-muted-foreground text-sm">

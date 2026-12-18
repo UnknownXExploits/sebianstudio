@@ -9,7 +9,6 @@ export interface CommandDefinition {
   doc: string;
   example?: string;
   aliases?: string[];
-  sandboxLevel?: 1 | 2 | 3;
 }
 
 export interface ArgDefinition {
@@ -324,7 +323,7 @@ function generateFSCommands(): CommandDefinition[] {
   ];
   
   fsOps.forEach(op => {
-    commands.push({ ...op, module: 'fs', sandboxLevel: 2, example: `fs.${op.name}(...)` });
+    commands.push({ ...op, module: 'fs', example: `fs.${op.name}(...)` });
   });
   
   return commands;
@@ -343,9 +342,9 @@ function generateNetCommands(): CommandDefinition[] {
     { name: 'delete', args: [{ name: 'url', type: 'string' }, { name: 'headers', type: 'object', optional: true }], returns: 'object', doc: 'HTTP DELETE request' },
     { name: 'head', args: [{ name: 'url', type: 'string' }, { name: 'headers', type: 'object', optional: true }], returns: 'object', doc: 'HTTP HEAD request' },
     { name: 'options', args: [{ name: 'url', type: 'string' }], returns: 'object', doc: 'HTTP OPTIONS request' },
-    { name: 'socket', args: [{ name: 'url', type: 'string' }], returns: 'object', doc: 'Create WebSocket connection', sandboxLevel: 1 as const },
-    { name: 'socketSend', args: [{ name: 'socket', type: 'object' }, { name: 'data', type: 'any' }], returns: 'boolean', doc: 'Send WebSocket message', sandboxLevel: 1 as const },
-    { name: 'socketClose', args: [{ name: 'socket', type: 'object' }], returns: 'boolean', doc: 'Close WebSocket', sandboxLevel: 1 as const },
+    { name: 'socket', args: [{ name: 'url', type: 'string' }], returns: 'object', doc: 'Create WebSocket connection' },
+    { name: 'socketSend', args: [{ name: 'socket', type: 'object' }, { name: 'data', type: 'any' }], returns: 'boolean', doc: 'Send WebSocket message' },
+    { name: 'socketClose', args: [{ name: 'socket', type: 'object' }], returns: 'boolean', doc: 'Close WebSocket' },
     { name: 'jsonParse', args: [{ name: 'text', type: 'string' }], returns: 'any', doc: 'Parse JSON string' },
     { name: 'jsonStringify', args: [{ name: 'value', type: 'any' }], returns: 'string', doc: 'Convert to JSON string' },
     { name: 'encodeURI', args: [{ name: 'str', type: 'string' }], returns: 'string', doc: 'Encode URI' },
@@ -355,7 +354,7 @@ function generateNetCommands(): CommandDefinition[] {
   ];
   
   netOps.forEach(op => {
-    commands.push({ ...op, module: 'net', sandboxLevel: op.sandboxLevel || 2, example: `net.${op.name}(...)` });
+    commands.push({ ...op, module: 'net', example: `net.${op.name}(...)` });
   });
   
   return commands;
@@ -422,20 +421,20 @@ function generateOSCommands(): CommandDefinition[] {
     { name: 'homedir', args: [], returns: 'string', doc: 'Get home directory' },
     { name: 'tmpdir', args: [], returns: 'string', doc: 'Get temp directory' },
     { name: 'env', args: [{ name: 'key', type: 'string', optional: true }], returns: 'any', doc: 'Get environment variable' },
-    { name: 'setEnv', args: [{ name: 'key', type: 'string' }, { name: 'value', type: 'string' }], returns: 'boolean', doc: 'Set environment variable', sandboxLevel: 1 as const },
-    { name: 'exec', args: [{ name: 'command', type: 'string' }], returns: 'object', doc: 'Execute command', sandboxLevel: 1 as const },
-    { name: 'spawn', args: [{ name: 'command', type: 'string' }, { name: 'args', type: 'array' }], returns: 'object', doc: 'Spawn process', sandboxLevel: 1 as const },
-    { name: 'kill', args: [{ name: 'pid', type: 'number' }], returns: 'boolean', doc: 'Kill process', sandboxLevel: 1 as const },
+    { name: 'setEnv', args: [{ name: 'key', type: 'string' }, { name: 'value', type: 'string' }], returns: 'boolean', doc: 'Set environment variable' },
+    { name: 'exec', args: [{ name: 'command', type: 'string' }], returns: 'object', doc: 'Execute command' },
+    { name: 'spawn', args: [{ name: 'command', type: 'string' }, { name: 'args', type: 'array' }], returns: 'object', doc: 'Spawn process' },
+    { name: 'kill', args: [{ name: 'pid', type: 'number' }], returns: 'boolean', doc: 'Kill process' },
     { name: 'pid', args: [], returns: 'number', doc: 'Get current process ID' },
     { name: 'exit', args: [{ name: 'code', type: 'number', optional: true }], returns: 'null', doc: 'Exit program' },
     { name: 'args', args: [], returns: 'array', doc: 'Get command line arguments' },
-    { name: 'stdin', args: [], returns: 'string', doc: 'Read from stdin', sandboxLevel: 1 as const },
+    { name: 'stdin', args: [], returns: 'string', doc: 'Read from stdin' },
     { name: 'stdout', args: [{ name: 'data', type: 'string' }], returns: 'null', doc: 'Write to stdout' },
     { name: 'stderr', args: [{ name: 'data', type: 'string' }], returns: 'null', doc: 'Write to stderr' },
   ];
   
   osOps.forEach(op => {
-    commands.push({ ...op, module: 'os', sandboxLevel: op.sandboxLevel || 2, example: `os.${op.name}(...)` });
+    commands.push({ ...op, module: 'os', example: `os.${op.name}(...)` });
   });
   
   return commands;

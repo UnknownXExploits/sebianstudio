@@ -1,0 +1,31 @@
+Import SebianVM from Sebian
+from core import print, len
+
+function generateBytecode(ast) [
+  local code = []
+  local constants = []
+
+  local i = 0
+  local count = len(ast.body)
+  repeat i < count [
+    local stmt = ast.body[i]
+    if stmt.type == "VarDecl" [
+      constants.push([type="string", value=stmt.value])
+      local constIdx = len(constants) - 1
+      code.push([opcode=1, operands=[constIdx]])
+      constants.push([type="string", value=stmt.name])
+      local nameIdx = len(constants) - 1
+      code.push([opcode=17, operands=[nameIdx]])
+    ] else if stmt.type == "UINodeDecl" [
+      constants.push([type="string", value=stmt.nodeType])
+      local typeIdx = len(constants) - 1
+      constants.push([type="string", value=stmt.nodeName])
+      local nameIdx = len(constants) - 1
+      code.push([opcode=130, operands=[typeIdx, nameIdx]])
+    ]
+    i = i + 1
+  ]
+
+  code.push([opcode=254, operands=[]])
+  return [code=code, constants=constants]
+]

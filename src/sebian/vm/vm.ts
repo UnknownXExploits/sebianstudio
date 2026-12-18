@@ -12,8 +12,6 @@ import {
   SebianUINode,
   SebianModule,
   SandboxConfig,
-  SandboxLevel,
-  SANDBOX_LEVEL_CAPABILITIES,
   Capability,
   SyscallResult,
   Upvalue,
@@ -38,8 +36,10 @@ export class SebianVM {
 
   constructor(sandbox?: Partial<SandboxConfig>) {
     this.sandbox = {
-      level: sandbox?.level ?? 2,
-      capabilities: new Set(SANDBOX_LEVEL_CAPABILITIES[sandbox?.level ?? 2]),
+      capabilities: new Set<Capability>([
+        'core', 'math', 'string', 'array', 'json', 'ui', 'fs', 'net', 'time',
+        'host', 'dom', 'buffer', 'unsafe_net', 'server',
+      ]),
       maxInstructions: sandbox?.maxInstructions ?? 10000000,
       maxStackSize: sandbox?.maxStackSize ?? 10000,
       maxHeapSize: sandbox?.maxHeapSize ?? 100000,
@@ -121,7 +121,7 @@ export class SebianVM {
       this.state.modules.set('time', timeModule);
     }
 
-    // Load memory module (Level 1 only - buffer capability)
+    // Load memory module
     if (this.hasCapability('buffer')) {
       const memoryModule = createNativeModule('memory', this);
       this.state.modules.set('memory', memoryModule);
@@ -149,35 +149,14 @@ export class SebianVM {
   }
 
   private createSebianVMModule(): SebianModule {
-    const sandboxObj: SebianValue = {
-      type: 'object',
-      value: new Map<string, SebianValue>([
-        ['level', { type: 'number', value: this.sandbox.level }],
-      ]),
-    };
-    
-    const functionsObj: SebianValue = {
-      type: 'object',
-      value: new Map<string, SebianValue>([
-        ['sandbox', sandboxObj],
-      ]),
-    };
-    
-    const toolsObj: SebianValue = {
-      type: 'object',
-      value: new Map<string, SebianValue>([
-        ['functions', functionsObj],
-      ]),
-    };
-
     return {
       name: 'Sebian',
       exports: new Map<string, SebianValue>([
         ['SebianVM', {
           type: 'object',
           value: new Map<string, SebianValue>([
-            ['tools', toolsObj],
-            ['version', { type: 'string', value: '1.0.0' }],
+            ['version', { type: 'string', value: '2.0.4' }],
+            ['selfHosted', { type: 'boolean', value: true }],
           ]),
         }],
       ]),
@@ -187,31 +166,6 @@ export class SebianVM {
 
   hasCapability(cap: Capability): boolean {
     return this.sandbox.capabilities.has(cap);
-  }
-
-  setSandboxLevel(level: SandboxLevel): { success: boolean; warning?: string } {
-    if (level === 1) {
-      return {
-        success: false,
-        warning: 'Level 1 requires explicit confirmation. Use confirmSandboxLevel(1) after showing warning to user.',
-      };
-    }
-    
-    this.sandbox.level = level;
-    this.sandbox.capabilities = new Set(SANDBOX_LEVEL_CAPABILITIES[level]);
-    this.loadStandardLibrary();
-    
-    return { success: true };
-  }
-
-  confirmSandboxLevel(level: SandboxLevel): void {
-    this.sandbox.level = level;
-    this.sandbox.capabilities = new Set(SANDBOX_LEVEL_CAPABILITIES[level]);
-    this.loadStandardLibrary();
-  }
-
-  getSandboxLevel(): SandboxLevel {
-    return this.sandbox.level;
   }
 
   getCapabilities(): Capability[] {

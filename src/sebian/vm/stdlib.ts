@@ -247,6 +247,30 @@ function createMathModule(exports: Map<string, SebianValue>): void {
 }
 
 function createStringModule(exports: Map<string, SebianValue>): void {
+  exports.set('char_code_at', createNative((args) => {
+    if (args.length < 2 || args[0].type !== 'string' || args[1].type !== 'number') return { type: 'null' };
+    return { type: 'number', value: args[0].value.charCodeAt(args[1].value) };
+  }));
+  exports.set('from_char_code', createNative((args) => {
+    if (args.length === 0 || args[0].type !== 'number') return { type: 'string', value: '' };
+    return { type: 'string', value: String.fromCharCode(args[0].value) };
+  }));
+  exports.set('is_alpha', createNative((args) => {
+    if (args.length === 0 || args[0].type !== 'string') return { type: 'boolean', value: false };
+    return { type: 'boolean', value: /^[A-Za-z]$/.test(args[0].value) };
+  }));
+  exports.set('is_digit', createNative((args) => {
+    if (args.length === 0 || args[0].type !== 'string') return { type: 'boolean', value: false };
+    return { type: 'boolean', value: /^[0-9]$/.test(args[0].value) };
+  }));
+  exports.set('slice', createNative((args) => {
+    if (args.length < 3 || args[0].type !== 'string' || args[1].type !== 'number' || args[2].type !== 'number') return { type: 'string', value: '' };
+    return { type: 'string', value: args[0].value.slice(args[1].value, args[2].value) };
+  }));
+  exports.set('split_lines', createNative((args) => {
+    if (args.length === 0 || args[0].type !== 'string') return { type: 'array', value: [] };
+    return { type: 'array', value: args[0].value.split(/\r?\n/).map(value => ({ type: 'string' as const, value })) };
+  }));
   exports.set('upper', createNative((args) => {
     if (args.length === 0 || args[0].type !== 'string') return { type: 'null' };
     return { type: 'string', value: args[0].value.toUpperCase() };
@@ -427,10 +451,13 @@ function createArrayModule(exports: Map<string, SebianValue>): void {
 
 function createUIModule(exports: Map<string, SebianValue>, vm: SebianVM): void {
   // UI element types
-  exports.set('buttons', { type: 'object', value: new Map() });
-  exports.set('inputs', { type: 'object', value: new Map() });
-  exports.set('containers', { type: 'object', value: new Map() });
-  exports.set('text', { type: 'object', value: new Map() });
+  for (const name of [
+    'nav', 'header', 'footer', 'section', 'card', 'grid', 'sidebar',
+    'form', 'modal', 'table', 'badge', 'button', 'buttons', 'input',
+    'inputs', 'text', 'image', 'container', 'containers',
+  ]) {
+    exports.set(name, { type: 'string', value: name });
+  }
   
   // Tracker for state management
   exports.set('tracker', {
@@ -487,27 +514,47 @@ function createUIModule(exports: Map<string, SebianValue>, vm: SebianVM): void {
     return { type: 'boolean', value: true };
   }));
   
-  // SebianVM special object for sandbox control
-  exports.set('SebianVM', {
+  const stateStores = new Map<string, Map<string, SebianValue>>();
+  exports.set('state', {
     type: 'object',
-    value: new Map([
-      ['tools', {
-        type: 'object',
-        value: new Map([
-          ['functions', {
-            type: 'object',
-            value: new Map([
-              ['sandbox', {
-                type: 'object',
-                value: new Map([
-                  ['level', { type: 'number', value: vm.getSandboxLevel() }],
-                ]),
-              }],
-            ]),
-          }],
-        ]),
-      }],
-      ['version', { type: 'string', value: '1.0.0' }],
+    value: new Map<string, SebianValue>([
+      ['create', createNative((args) => {
+        const initial = args[0]?.type === 'object' ? args[0].value : new Map<string, SebianValue>();
+        const id = `state_${stateStores.size + 1}`;
+        stateStores.set(id, new Map(initial));
+        return { type: 'object', value: new Map([['id', { type: 'string', value: id }]]) };
+      })],
+      ['set', createNative((args) => {
+        if (args[0]?.type !== 'object' || args[1]?.type !== 'string') return { type: 'boolean', value: false };
+        const id = args[0].value.get('id');
+        const store = id?.type === 'string' ? stateStores.get(id.value) : undefined;
+        if (!store) return { type: 'boolean', value: false };
+        store.set(args[1].value, args[2]);
+        return { type: 'boolean', value: true };
+      })],
+      ['get', createNative((args) => {
+        if (args[0]?.type !== 'object' || args[1]?.type !== 'string') return { type: 'null' };
+        const id = args[0].value.get('id');
+        const store = id?.type === 'string' ? stateStores.get(id.value) : undefined;
+        return store?.get(args[1].value) ?? { type: 'null' };
+      })],
+    ]),
+  });
+
+  let currentRoute = '/';
+  const routes = new Map<string, SebianValue>();
+  exports.set('router', {
+    type: 'object',
+    value: new Map<string, SebianValue>([
+      ['page', createNative((args) => {
+        if (args[0]?.type === 'string') routes.set(args[0].value, args[1] ?? { type: 'null' });
+        return { type: 'boolean', value: true };
+      })],
+      ['navigate', createNative((args) => {
+        if (args[0]?.type === 'string') currentRoute = args[0].value;
+        return { type: 'string', value: currentRoute };
+      })],
+      ['current', createNative(() => ({ type: 'string', value: currentRoute }))],
     ]),
   });
 }
@@ -563,6 +610,30 @@ function createNetModule(exports: Map<string, SebianValue>): void {
     // For now, return a placeholder
     return { type: 'null' };
   }));
+
+  const routes = new Map<string, SebianValue>();
+  exports.set('server', {
+    type: 'object',
+    value: new Map<string, SebianValue>([
+      ['route', createNative((args) => {
+        if (args.length >= 3 && args[0].type === 'string' && args[1].type === 'string') {
+          routes.set(`${args[0].value}:${args[1].value}`, args[2]);
+          return { type: 'boolean', value: true };
+        }
+        return { type: 'boolean', value: false };
+      })],
+      ['respond', createNative((args) => {
+        const status = args[0]?.type === 'number' ? args[0].value : 200;
+        return {
+          type: 'object',
+          value: new Map<string, SebianValue>([
+            ['status', { type: 'number', value: status }],
+            ['body', args[1] ?? { type: 'null' }],
+          ]),
+        };
+      })],
+    ]),
+  });
 }
 
 function createTimeModule(exports: Map<string, SebianValue>): void {
@@ -582,7 +653,7 @@ function createTimeModule(exports: Map<string, SebianValue>): void {
   }));
 }
 
-// C++ style memory management module (Level 1 - Full Power)
+// C++ style memory management module
 // Simulates ReadProcessMemory / WriteProcessMemory
 const memoryBlocks = new Map<number, ArrayBuffer>();
 let memoryHandleId = 1;

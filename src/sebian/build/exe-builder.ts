@@ -149,9 +149,8 @@ export function generateExe(source: string, chunk: Chunk): Blob {
     source_hash: btoa(source).substring(0, 32),
     bytecode: chunk,
     runtime: {
-      vm_version: '1.0.0',
-      sandbox_level: 2,
-      capabilities: ['core', 'math', 'string', 'array', 'json', 'ui', 'fs', 'net', 'time'],
+      vm_version: '2.0.4',
+      capabilities: ['host', 'dom', 'buffer', 'unsafe_net', 'fs', 'ui', 'net', 'time', 'server'],
     },
     entry_point: 'main',
   });

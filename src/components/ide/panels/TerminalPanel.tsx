@@ -15,8 +15,8 @@ interface HistoryEntry {
 
 export function TerminalPanel({ onLog }: TerminalPanelProps) {
   const [history, setHistory] = useState<HistoryEntry[]>([
-    { type: 'output', content: 'SebianOS Terminal v1.0.0' },
-    { type: 'output', content: 'Type "help" for available commands.' },
+    { type: 'output', content: 'Sebian 2.0.4 (main, self-hosted bytecode engine)' },
+    { type: 'output', content: 'Type "help()" or "license()" for more information.' },
     { type: 'output', content: '' },
   ]);
   const [input, setInput] = useState('');
@@ -181,17 +181,10 @@ export function TerminalPanel({ onLog }: TerminalPanelProps) {
         break;
 
       case 'perm':
-        addOutput(`Sandbox Level: 2 (Standard)
-Active Capabilities:
-  ✓ core    - Core language features
-  ✓ math    - Mathematical operations
-  ✓ string  - String manipulation
-  ✓ array   - Array operations
-  ✓ json    - JSON parsing/stringify
-  ✓ ui      - UI creation
-  ✓ fs      - Virtual filesystem
-  ✓ net     - Network (proxied)
-  ✓ time    - Date/time operations`);
+        addOutput(`Active Engine Capabilities:
+  ✓ host  ✓ dom  ✓ buffer  ✓ unsafe_net
+  ✓ fs    ✓ ui   ✓ net      ✓ server
+  ✓ time  ✓ core ✓ math     ✓ string`);
         break;
 
       case 'version':
@@ -269,7 +262,7 @@ Compiler v1.0.0`);
         
         {/* Input Line */}
         <div className="flex items-center">
-          <span className="text-primary mr-2">$</span>
+          <span className="text-primary mr-2">seb &gt;&gt;&gt;</span>
           <input
             ref={inputRef}
             type="text"

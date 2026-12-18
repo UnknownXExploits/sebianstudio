@@ -53,9 +53,8 @@ export function generateDll(source: string, chunk: Chunk): Blob {
     export_table: exports,
     bytecode: chunk,
     metadata: {
-      vm_version: '1.0.0',
-      sandbox_level: 2,
-      capabilities: ['core', 'math', 'string', 'array', 'json'],
+      vm_version: '2.0.4',
+      capabilities: ['host', 'dom', 'buffer', 'unsafe_net', 'fs', 'ui', 'net', 'time', 'server'],
       linkage: 'dynamic',
       architecture: 'sebian-vm',
     },

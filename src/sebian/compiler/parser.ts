@@ -120,33 +120,13 @@ export class Parser {
     };
   }
   
-  private parseFromStatement(): AST.FromImportStatement | AST.DoStatement {
+  private parseFromStatement(): AST.FromImportStatement {
     const token = this.advance(); // consume 'from'
     
-    // Check for "from X.Y do Z"
     let modulePath = this.consume(TokenType.IDENTIFIER, 'Expected module name').lexeme;
     
     while (this.match(TokenType.DOT)) {
       modulePath += '.' + this.consume(TokenType.IDENTIFIER, 'Expected identifier after dot').lexeme;
-    }
-    
-    // "from sandbox.level do function.run"
-    if (this.check(TokenType.DO)) {
-      this.advance(); // consume 'do'
-      
-      let action = this.consume(TokenType.IDENTIFIER, 'Expected action').lexeme;
-      while (this.match(TokenType.DOT)) {
-        action += '.' + this.consume(TokenType.IDENTIFIER, 'Expected identifier').lexeme;
-      }
-      
-      this.consumeNewlineOrEnd();
-      
-      return {
-        type: 'DoStatement',
-        module: modulePath,
-        action,
-        token,
-      };
     }
     
     // "from X import Y, Z"

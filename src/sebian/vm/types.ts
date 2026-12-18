@@ -173,8 +173,7 @@ export interface HeapObject {
   refCount: number;
 }
 
-// Sandbox types
-export type SandboxLevel = 1 | 2 | 3;
+// Runtime capability types
 
 export type Capability = 
   | 'core'
@@ -189,22 +188,16 @@ export type Capability =
   | 'host'
   | 'dom'
   | 'buffer'
-  | 'unsafe_net';
+  | 'unsafe_net'
+  | 'server';
 
 export interface SandboxConfig {
-  level: SandboxLevel;
   capabilities: Set<Capability>;
   maxInstructions: number;
   maxStackSize: number;
   maxHeapSize: number;
   allowedHosts: string[];
 }
-
-export const SANDBOX_LEVEL_CAPABILITIES: Record<SandboxLevel, Capability[]> = {
-  3: ['core', 'math', 'string', 'array'],
-  2: ['core', 'math', 'string', 'array', 'json', 'ui', 'fs', 'net', 'time'],
-  1: ['core', 'math', 'string', 'array', 'json', 'ui', 'fs', 'net', 'time', 'host', 'dom', 'buffer', 'unsafe_net'],
-};
 
 export interface SyscallResult {
   success: boolean;

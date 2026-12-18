@@ -9,7 +9,7 @@ export * from './compiler';
 
 import { SebianVM } from './vm/vm';
 import { compile, formatError, disassemble } from './compiler';
-import { SandboxLevel, SebianValue, Chunk } from './vm/types';
+import { SebianValue, Chunk } from './vm/types';
 
 export interface ExecutionResult {
   success: boolean;
@@ -23,15 +23,13 @@ export interface SebianRuntime {
   vm: SebianVM;
   execute: (source: string) => ExecutionResult;
   executeChunk: (chunk: Chunk) => ExecutionResult;
-  getSandboxLevel: () => SandboxLevel;
-  setSandboxLevel: (level: SandboxLevel, confirmed?: boolean) => { success: boolean; warning?: string };
   getCapabilities: () => string[];
   reset: () => void;
   getState: () => any;
 }
 
-export function createRuntime(sandboxLevel: SandboxLevel = 2): SebianRuntime {
-  const vm = new SebianVM({ level: sandboxLevel });
+export function createRuntime(): SebianRuntime {
+  const vm = new SebianVM();
   const output: string[] = [];
   
   vm.setOutputHandler((msg) => {
@@ -94,14 +92,6 @@ export function createRuntime(sandboxLevel: SandboxLevel = 2): SebianRuntime {
     vm,
     execute,
     executeChunk,
-    getSandboxLevel: () => vm.getSandboxLevel(),
-    setSandboxLevel: (level: SandboxLevel, confirmed = false) => {
-      if (level === 1 && confirmed) {
-        vm.confirmSandboxLevel(1);
-        return { success: true };
-      }
-      return vm.setSandboxLevel(level);
-    },
     getCapabilities: () => vm.getCapabilities(),
     reset: () => vm.reset(),
     getState: () => vm.getState(),

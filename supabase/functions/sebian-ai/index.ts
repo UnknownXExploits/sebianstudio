@@ -7,6 +7,15 @@ const corsHeaders = {
 
 // Complete Sebian Language Grammar Reference - AUTHORITATIVE VERSION
 const SEBIAN_GRAMMAR = `
+Sebian 2.0.4 is a self-hosted language: its compiler is written in Sebian source files
+(lexer.seb, parser.seb, and codegen.seb) and executed through the SebianVM bytecode engine.
+There are no sandbox levels or sandbox restrictions. DOM, network, memory, host, filesystem,
+UI, and server capabilities are active permanently. The user project root contains ONLY index.seb.
+Build websites with Create nav, Create header, Create footer, Create section, Create grid,
+Create card, Create form, Create modal, Create table, and Create button. Import router with
+from ui import router and reactive state with from ui import state. Use server routing with
+from net import server. Never emit JavaScript, TypeScript, HTML, JSX, or React syntax.
+
 ╔═══════════════════════════════════════════════════════════════════════════════╗
 ║                    SEBIAN LANGUAGE SPECIFICATION v2.0                        ║
 ║                         AUTHORITATIVE REFERENCE                               ║
@@ -61,19 +70,19 @@ actually provides — do not invent functions that aren't in this list):
             pad_start, pad_end
   array   → push, pop, shift, unshift, slice, concat, reverse,
             includes, index_of, fill
-  ui      → create, set_prop, append, render,
-            tracker, buttons, inputs, containers, text, SebianVM
+  ui      → nav, header, footer, section, card, grid, sidebar, form, modal,
+            table, badge, button, input, text, image, container,
+            create, set_prop, append, render, router, state
             (Note: there is NO ui.add_child / alert / prompt / confirm —
              use 'append' to nest nodes, and prefer the top-level
              'Create <type> name [ ... ]' syntax for building UI.)
   time    → now, timestamp, format
             (Note: there is NO time.sleep / parse_date.)
-  fs      → read, write, exists, delete, list   (Sandbox Level 2+)
-  net     → fetch                               (Sandbox Level 2+;
-            there is NO net.get / net.post — only net.fetch)
+  fs      → read, write, exists, delete, list
+  net     → fetch, server.route, server.respond
   memory  → alloc, read, write, free, size,
             readInt32, writeInt32, readFloat64, writeFloat64,
-            readString, writeString, copy        (Sandbox Level 1 only)
+            readString, writeString, copy
   sebian  → merged convenience module that re-exports both UI helpers
             and the SebianVM symbol, e.g.:
               Import SebianVM from sebian
@@ -337,11 +346,10 @@ WRONG:
   f"Hello, {name}!"       ❌ No f-strings
 
 ═══════════════════════════════════════════════════════════════════════════════
-SECTION 11b: MEMORY MODULE (C++ style low-level memory — Sandbox Level 1 only)
+SECTION 11b: MEMORY MODULE (C++ style low-level memory)
 ═══════════════════════════════════════════════════════════════════════════════
-The 'memory' module gives Sebian programs raw byte-buffer access, similar to
-malloc/free + pointer reads/writes in C/C++. It is only available when the
-sandbox level is 1 (Unsafe / Host). Do NOT use it in level 2 or 3 code.
+The 'memory' module provides virtual byte-buffer access, similar to malloc/free
+and pointer reads/writes in C/C++.
 
 IMPORT:
   from memory import alloc, read, write, free, size
@@ -380,7 +388,6 @@ RULES:
 • A buffer handle is just a number — pass it around like any value
 • Offsets are in bytes and must stay within size(buffer)
 • Always free(buf) when done to release memory
-• Do NOT use memory.* in Level 2/3 (sandboxed/UI) programs
 • There is NO pointer arithmetic operator — use offsets explicitly
 
 WRONG (C / JS style — DO NOT USE):

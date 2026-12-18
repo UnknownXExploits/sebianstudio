@@ -202,7 +202,6 @@ print(result["output"])`;
             <p className="font-medium text-foreground">Limits</p>
             <ul className="list-disc list-inside space-y-0.5 ml-1">
               <li>Max <strong>5,000,000</strong> instructions per execution</li>
-              <li>Sandbox Level 2 (no DOM/host access)</li>
               <li>Output capped at 1000 lines</li>
             </ul>
           </div>
