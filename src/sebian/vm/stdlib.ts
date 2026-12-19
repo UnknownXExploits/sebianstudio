@@ -510,7 +510,7 @@ function createUIModule(exports: Map<string, SebianValue>, vm: SebianVM): void {
   // Render to screen
   exports.set('render', createNative((args) => {
     if (args.length === 0 || args[0].type !== 'ui_node') return { type: 'null' };
-    // This would trigger the UI update handler
+    vm.renderUI(args[0].value);
     return { type: 'boolean', value: true };
   }));
   

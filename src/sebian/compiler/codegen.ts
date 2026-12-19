@@ -244,11 +244,13 @@ export class CodeGenerator {
       // Compile the value
       this.compileExpression(prop.value);
       
-      // Handle dotted property names (e.g., "Up.function")
+      // Handle dotted event properties (e.g., "onClick.function")
       if (prop.name.includes('.')) {
         const parts = prop.name.split('.');
-        // This becomes an event binding
-        const eventIndex = this.addConstant({ type: 'string', value: parts[1] });
+        const eventName = parts[0].startsWith('on')
+          ? parts[0].slice(2).toLowerCase()
+          : parts[0].toLowerCase();
+        const eventIndex = this.addConstant({ type: 'string', value: eventName });
         this.emit(OpCode.OP_UI_BIND_EVENT, [eventIndex], prop.token.line, prop.token.column);
       } else {
         const propIndex = this.addConstant({ type: 'string', value: prop.name });
@@ -283,7 +285,10 @@ export class CodeGenerator {
       
       if (prop.name.includes('.')) {
         const parts = prop.name.split('.');
-        const eventIndex = this.addConstant({ type: 'string', value: parts[1] });
+        const eventName = parts[0].startsWith('on')
+          ? parts[0].slice(2).toLowerCase()
+          : parts[0].toLowerCase();
+        const eventIndex = this.addConstant({ type: 'string', value: eventName });
         this.emit(OpCode.OP_UI_BIND_EVENT, [eventIndex], prop.token.line, prop.token.column);
       } else {
         const propIndex = this.addConstant({ type: 'string', value: prop.name });

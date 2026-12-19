@@ -1,0 +1,8 @@
+Create section Welcome [
+  padding = 24
+  background = "#17171c"
+]
+
+Create text Greeting [
+  value = "Hello from Sebian"
+]

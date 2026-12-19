@@ -187,7 +187,9 @@ export class Parser {
           });
         } else if (this.match(TokenType.DOT)) {
           // X.function=Y
-          const subProp = this.consume(TokenType.IDENTIFIER, 'Expected property name').lexeme;
+          const subProp = this.check(TokenType.FUNCTION)
+            ? this.advance().lexeme
+            : this.consume(TokenType.IDENTIFIER, 'Expected property name').lexeme;
           this.consume(TokenType.EQUAL, "Expected '=' after property");
           const value = this.parseExpression();
           properties.push({
@@ -252,7 +254,9 @@ export class Parser {
             token: this.previous(),
           });
         } else if (this.match(TokenType.DOT)) {
-          const subProp = this.consume(TokenType.IDENTIFIER, 'Expected property name').lexeme;
+          const subProp = this.check(TokenType.FUNCTION)
+            ? this.advance().lexeme
+            : this.consume(TokenType.IDENTIFIER, 'Expected property name').lexeme;
           this.consume(TokenType.EQUAL, "Expected '=' after property");
           const value = this.parseExpression();
           properties.push({

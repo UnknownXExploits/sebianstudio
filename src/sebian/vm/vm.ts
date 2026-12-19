@@ -946,10 +946,12 @@ export class SebianVM {
   private processEventQueue(): void {
     while (this.eventQueue.length > 0) {
       const event = this.eventQueue.shift()!;
-      this.callClosure(event.handler, event.args.length);
+      this.state.halted = false;
+      this.push({ type: 'closure', value: event.handler });
       for (const arg of event.args) {
         this.push(arg);
       }
+      this.callClosure(event.handler, event.args.length);
       this.execute();
     }
   }
@@ -1008,6 +1010,11 @@ export class SebianVM {
     return { ...this.state };
   }
 
+  renderUI(root: SebianUINode): void {
+    this.state.uiRoot = root;
+    this.onUIUpdate?.(root);
+  }
+
   pause(): void {
     this.state.paused = true;
   }
@@ -1051,7 +1058,7 @@ export class SebianVM {
     const node = this.findUINode(this.state.uiRoot, nodeId);
     if (node && node.eventHandlers.has(eventName)) {
       const handler = node.eventHandlers.get(eventName)!;
-      this.eventQueue.push({ handler, args: [eventData] });
+      this.eventQueue.push({ handler, args: handler.function.arity === 0 ? [] : [eventData] });
       if (!this.state.paused) {
         this.processEventQueue();
       }

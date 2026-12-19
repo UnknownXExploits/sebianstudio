@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Sebian App</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; font: 16px system-ui, sans-serif; background: #0a0a0c; color: #f0f0f4; }
+    #sebian-status { color: #a1a1aa; white-space: pre-wrap; }
+    #sebian-root { min-height: 60vh; }
+  </style>
+</head>
+<body>
+  <main id="sebian-root"></main>
+  <pre id="sebian-status" role="status">Loading Sebian app...</pre>
+  <script type="module">
+    import { run, dispatch } from './sebian-runtime.js';
+
+    const root = document.getElementById('sebian-root');
+    const status = document.getElementById('sebian-status');
+    const tags = { nav: 'nav', header: 'header', footer: 'footer', section: 'section', card: 'article', grid: 'div', sidebar: 'aside', form: 'form', modal: 'dialog', table: 'table', badge: 'span', button: 'button', input: 'input', text: 'p', image: 'img', container: 'div', buttons: 'div', inputs: 'div' };
+    const allowedAttributes = new Set(['id', 'class', 'title', 'role', 'href', 'src', 'alt', 'type', 'name', 'placeholder', 'value', 'min', 'max', 'step', 'disabled', 'required', 'colspan', 'rowspan']);
+
+    function safeUrl(value) {
+      try {
+        const url = new URL(value, location.href);
+        return ['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol) || value.startsWith('#');
+      } catch {
+        return false;
+      }
+    }
+
+    function createNode(node) {
+      const element = document.createElement(tags[node.type] || 'div');
+      element.dataset.sebianId = node.id;
+      element.dataset.sebianEvents = node.events.join(',');
+      const props = node.props;
+      for (const [key, value] of Object.entries(props)) {
+        if (key === 'style' && value && typeof value === 'object') {
+          for (const [styleName, styleValue] of Object.entries(value)) element.style.setProperty(styleName.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`), String(styleValue));
+        } else if (key === 'style' && typeof value === 'string') {
+          element.style.cssText = value;
+        } else if (key === 'text' || key === 'value' || key === 'title' || key === 'description') {
+          if (node.type === 'input' && key === 'value') element.value = String(value);
+          else if (key === 'text' || key === 'value') element.textContent = String(value);
+        } else if (allowedAttributes.has(key) && (key !== 'href' && key !== 'src' || safeUrl(String(value)))) {
+          if (typeof value === 'boolean') element.toggleAttribute(key, value);
+          else if (value !== null && value !== undefined) element.setAttribute(key, String(value));
+        } else if (['padding', 'gap', 'columns', 'direction', 'align', 'shadow', 'rounded', 'background', 'color', 'width', 'height'].includes(key)) {
+          if (key === 'direction' || key === 'gap') element.style.display = 'flex';
+          if (key === 'columns') element.style.display = 'grid';
+          const cssName = { direction: 'flex-direction', columns: 'grid-template-columns' }[key] || key;
+          const cssValue = key === 'columns' ? `repeat(${value}, minmax(0, 1fr))` : key === 'rounded' && value === true ? '8px' : typeof value === 'number' && ['padding', 'gap'].includes(key) ? `${value}px` : String(value);
+          element.style.setProperty(cssName, cssValue);
+        }
+      }
+      for (const child of node.children) element.append(createNode(child));
+      return element;
+    }
+
+    function mount(tree) {
+      root.replaceChildren();
+      if (tree) root.append(createNode(tree));
+    }
+
+    root.addEventListener('click', handleEvent);
+    root.addEventListener('input', handleEvent);
+    root.addEventListener('change', handleEvent);
+    root.addEventListener('submit', event => { event.preventDefault(); handleEvent(event); });
+
+    function handleEvent(event) {
+      const element = event.target.closest('[data-sebian-id]');
+      if (!element || !element.dataset.sebianEvents.split(',').includes(event.type)) return;
+      const updated = dispatch(element.dataset.sebianId, event.type, { value: element.value, checked: element.checked });
+      mount(updated.uiTree);
+    }
+
+    try {
+      const source = await fetch('./index.seb').then(response => {
+        if (!response.ok) throw new Error(`Could not load index.seb (${response.status})`);
+        return response.text();
+      });
+      const result = run(source);
+      if (!result.success) throw new Error(result.error || 'Sebian execution failed');
+      mount(result.uiTree);
+      status.textContent = result.output.join('\n');
+      if (!result.output.length) status.hidden = true;
+    } catch (error) {
+      status.textContent = `Sebian runtime error: ${error.message}`;
+      status.setAttribute('role', 'alert');
+    }
+  </script>
+</body>
+</html>

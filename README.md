@@ -60,6 +60,10 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
+## Standalone Sebian web package
+
+Run `npm run build` to build the Studio and bundle the Sebian compiler/VM into `public/runtime-template/sebian-runtime.js`. The Runtime download panel packages that browser runtime with a minimal `index.html` loader and the current project as `index.seb`. The exported runtime is JavaScript, not a native WebAssembly engine; custom `.seb` module-file imports are not currently supported.
+
 ## How can I deploy this project?
 
 Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.

@@ -3,8 +3,9 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Download, Check, Cpu, Terminal, FileCode, HardDrive, Shield, Globe } from 'lucide-react';
 import { toast } from 'sonner';
+import { createStoredZip } from '@/sebian/runtime/package';
 
-export function DownloadSebianPanel() {
+export function DownloadSebianPanel({ currentCode }: { currentCode: string }) {
   const [downloading, setDownloading] = useState<string | null>(null);
 
   const downloadBlob = (blob: Blob, filename: string) => {
@@ -23,6 +24,46 @@ export function DownloadSebianPanel() {
     downloadBlob(new Blob([content], { type: mime }), filename);
     toast.success(`Downloaded ${filename}`);
     setTimeout(() => setDownloading(null), 1500);
+  };
+
+  const runtimeAsset = (name: string) => `${import.meta.env.BASE_URL}runtime-template/${name}`;
+
+  const downloadRuntimeAsset = async () => {
+    setDownloading('runtime-js');
+    try {
+      const response = await fetch(runtimeAsset('sebian-runtime.js'));
+      if (!response.ok) throw new Error(`Runtime bundle request failed (${response.status})`);
+      downloadBlob(new Blob([await response.text()], { type: 'text/javascript' }), 'sebian-runtime.js');
+      toast.success('Downloaded sebian-runtime.js');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not download the runtime bundle');
+    } finally {
+      setTimeout(() => setDownloading(null), 1500);
+    }
+  };
+
+  const downloadWebPackage = async () => {
+    setDownloading('web-package');
+    try {
+      const [htmlResponse, runtimeResponse] = await Promise.all([
+        fetch(runtimeAsset('index.html')),
+        fetch(runtimeAsset('sebian-runtime.js')),
+      ]);
+      if (!htmlResponse.ok) throw new Error(`Loader request failed (${htmlResponse.status})`);
+      if (!runtimeResponse.ok) throw new Error(`Runtime bundle request failed (${runtimeResponse.status})`);
+      const [html, runtime] = await Promise.all([htmlResponse.text(), runtimeResponse.text()]);
+      const archive = createStoredZip([
+        { name: 'index.html', content: html },
+        { name: 'sebian-runtime.js', content: runtime },
+        { name: 'index.seb', content: currentCode },
+      ]);
+      downloadBlob(new Blob([archive], { type: 'application/zip' }), 'sebian-web-package.zip');
+      toast.success('Downloaded sebian-web-package.zip');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not create the web package');
+    } finally {
+      setTimeout(() => setDownloading(null), 1500);
+    }
   };
 
   // Self-contained HTML runtime - NO Node.js required
@@ -479,6 +520,33 @@ echo "============================================"
 
       <ScrollArea className="flex-1">
         <div className="p-3 space-y-3">
+          {/* Standalone browser package */}
+          <div className="bg-accent/20 rounded-lg p-3 border border-primary/30">
+            <div className="flex items-center gap-2 mb-2">
+              <Globe className="h-4 w-4 text-primary" />
+              <span className="font-medium text-sm">Standalone Sebian Web Runtime</span>
+            </div>
+            <p className="text-xs text-muted-foreground mb-2">
+              The browser bundle uses Sebian Studio's compiler and VM, bundled as JavaScript; it is not a native WASM engine. Deployment needs no Node.js, TypeScript, or npm.
+            </p>
+            <div className="space-y-2">
+              <Button size="sm" variant="outline" className="w-full" onClick={downloadRuntimeAsset}>
+                {downloading === 'runtime-js' ? <Check className="h-3.5 w-3.5 mr-1.5" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
+                Download sebian-runtime.js
+              </Button>
+              <Button size="sm" className="w-full" onClick={downloadWebPackage}>
+                {downloading === 'web-package' ? <Check className="h-3.5 w-3.5 mr-1.5" /> : <Download className="h-3.5 w-3.5 mr-1.5" />}
+                Download Standalone Web Package (.zip)
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">
+              The ZIP contains <code className="bg-secondary px-1 rounded">index.html</code>, <code className="bg-secondary px-1 rounded">sebian-runtime.js</code>, and your current code as <code className="bg-secondary px-1 rounded">index.seb</code>. Drop these 3 files on any web server, GitHub Pages, or S3 bucket. Your website runs through the Sebian browser runtime without Node.js, TypeScript, or npm.
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              Edit <code className="bg-secondary px-1 rounded">index.seb</code> for your app. This loader executes that entry file; custom Sebian module-file imports are not yet supported. Use the built-in modules already available through Sebian imports.
+            </p>
+          </div>
+
           {/* HTML Runtime */}
           <div className="bg-accent/20 rounded-lg p-3 border border-primary/30">
             <div className="flex items-center gap-2 mb-2">

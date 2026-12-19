@@ -212,7 +212,7 @@ export function IDELayout() {
                 <SettingsPanel />
               </TabsContent>
               <TabsContent value="download" className="flex-1 m-0 mt-0 min-h-0">
-                <DownloadSebianPanel />
+                <DownloadSebianPanel currentCode={fileContent} />
               </TabsContent>
               <TabsContent value="api" className="flex-1 m-0 mt-0 min-h-0">
                 <APIPanel currentCode={fileContent} />
@@ -297,7 +297,7 @@ export function IDELayout() {
                             <SettingsPanel />
                           </TabsContent>
                           <TabsContent value="download" className="flex-1 m-0 mt-0">
-                            <DownloadSebianPanel />
+                            <DownloadSebianPanel currentCode={fileContent} />
                           </TabsContent>
                           <TabsContent value="api" className="flex-1 m-0 mt-0">
                             <APIPanel currentCode={fileContent} />
