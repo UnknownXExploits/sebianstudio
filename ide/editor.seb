@@ -1,0 +1,7 @@
+// Sebian Studio editor view
+// The editor source is mounted by index.seb through the Sebian UI runtime.
+Create container EditorView [
+  direction = "column"
+  gap = 12
+  padding = 16
+]

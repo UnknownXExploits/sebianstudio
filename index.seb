@@ -1,0 +1,4 @@
+Create container StudioApp [
+  value = "Sebian Studio 2.0 (Self-Hosted)\n\nEditor  |  Preview  |  Terminal  |  Docs  |  Runtime\n\nEDITOR\nCreate text Hello [\n  value = \"Hello from Sebian\"\n]\n\nLIVE PREVIEW\nDesktop  ·  Tablet  ·  Mobile\n\nTERMINAL\nseb >>> Sebian 2.0 ready\n\nLANGUAGE REFERENCE\nlocal · function · Create · state · router · memory\n\nRUNTIME DOWNLOADS\nsebian-runtime.js  ·  index.html  ·  index.seb"
+  style = "width:100vw;height:100vh;padding:20px;background:#09090b;color:#e2e8f0;font-family:ui-monospace,monospace;white-space:pre-wrap;line-height:1.7"
+]

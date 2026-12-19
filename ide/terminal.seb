@@ -1,0 +1,4 @@
+// Sebian Studio interactive terminal view
+Create container TerminalView [
+  padding = 16
+]
